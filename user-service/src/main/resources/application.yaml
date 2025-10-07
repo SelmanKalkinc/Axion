@@ -19,3 +19,6 @@ server:
 services:
   organization:
     url: http://localhost:8082
+
+jwt:
+  secret: my-super-secret-key-which-is-long-enough

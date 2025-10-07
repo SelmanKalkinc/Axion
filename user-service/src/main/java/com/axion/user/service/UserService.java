@@ -3,7 +3,7 @@ package com.axion.user.service;
 import com.axion.common.dto.OrganizationDTO;
 import com.axion.user.integration.OrganizationClient;
 import com.axion.user.model.User;
-import com.axion.user.model.UserRole;
+import com.axion.common.enums.UserRole;
 import com.axion.user.model.UserStatus;
 import com.axion.user.repository.UserRepository;
 import com.axion.user.util.RequestUserProvider;
@@ -46,7 +46,7 @@ public class UserService {
     public User createUser(User user) {
         UUID currentUserId = requestUserProvider.getCurrentUserId();
         UserRole currentRole = requestUserProvider.getCurrentUserRole();
-
+        System.out.println(currentRole);
         validateUserFields(user);
 
         if (currentRole == UserRole.MANAGER) {
@@ -110,7 +110,6 @@ public class UserService {
 
         repository.deleteById(id);
     }
-
 
     // ORGANIZATION RELATIONS
 

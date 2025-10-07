@@ -1,8 +1,10 @@
 package com.axion.organization.service;
 
 import com.axion.common.dto.OrganizationDTO;
+import com.axion.common.enums.UserRole;
 import com.axion.organization.model.Organization;
 import com.axion.organization.repository.OrganizationRepository;
+import com.axion.organization.util.RequestUserProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,13 +16,19 @@ import java.util.stream.Collectors;
 public class OrganizationService {
 
     private final OrganizationRepository repository;
+    private final RequestUserProvider requestUserProvider;
 
-    public OrganizationService(OrganizationRepository repository) {
+    public OrganizationService(OrganizationRepository repository, RequestUserProvider requestUserProvider) {
         this.repository = repository;
+        this.requestUserProvider = requestUserProvider;
     }
 
     // CREATE
     public OrganizationDTO createOrganization(OrganizationDTO dto) {
+        if (requestUserProvider.getCurrentUserRole() != UserRole.ADMIN) {
+            throw new SecurityException("Only ADMIN can create organizations.");
+        }
+
         Organization entity = fromDTO(dto);
         Organization saved = repository.save(entity);
         return toDTO(saved);

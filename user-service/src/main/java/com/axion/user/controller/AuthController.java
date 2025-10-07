@@ -1,6 +1,6 @@
 package com.axion.user.controller;
 
-import com.axion.user.model.*;
+import com.axion.common.enums.UserRole;
 import com.axion.user.model.*;
 import com.axion.user.repository.UserRepository;
 import com.axion.user.security.JwtUtil;
@@ -42,7 +42,7 @@ public class AuthController {
         }
 
         // JWT token üret
-        String token = jwtUtil.generateToken(user.getId(), user.getUserRole());
+        String token = jwtUtil.generateToken(user.getId(), user.getUserRole().name());
         return ResponseEntity.ok(token);
     }
 
