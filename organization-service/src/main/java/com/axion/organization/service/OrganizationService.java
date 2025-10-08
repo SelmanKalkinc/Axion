@@ -1,7 +1,9 @@
 package com.axion.organization.service;
 
 import com.axion.common.dto.OrganizationDTO;
+import com.axion.common.dto.UserDTO;
 import com.axion.common.enums.UserRole;
+import com.axion.organization.integration.UserClient;
 import com.axion.organization.model.Organization;
 import com.axion.organization.repository.OrganizationRepository;
 import com.axion.organization.util.RequestUserProvider;
@@ -17,16 +19,23 @@ public class OrganizationService {
 
     private final OrganizationRepository repository;
     private final RequestUserProvider requestUserProvider;
+    private final UserClient userClient;
 
-    public OrganizationService(OrganizationRepository repository, RequestUserProvider requestUserProvider) {
+    public OrganizationService(OrganizationRepository repository, RequestUserProvider requestUserProvider,
+                               UserClient userClient) {
         this.repository = repository;
         this.requestUserProvider = requestUserProvider;
+        this.userClient = userClient;
     }
 
     // CREATE
     public OrganizationDTO createOrganization(OrganizationDTO dto) {
         if (requestUserProvider.getCurrentUserRole() != UserRole.ADMIN) {
             throw new SecurityException("Only ADMIN can create organizations.");
+        }
+
+        if (repository.findByRegistryNumber(dto.getRegistryNumber()).isPresent()) {
+            throw new IllegalArgumentException("Registry number already exists.");
         }
 
         Organization entity = fromDTO(dto);
@@ -53,6 +62,9 @@ public class OrganizationService {
     }
 
     public void deleteOrganization(UUID id) {
+        if (requestUserProvider.getCurrentUserRole() != UserRole.ADMIN) {
+            throw new SecurityException("Only ADMIN can delete organizations.");
+        }
         repository.deleteById(id);
     }
 
@@ -60,6 +72,23 @@ public class OrganizationService {
         return repository.findAllById(ids).stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    // SEARCH
+
+    // Search by normalized name, year, company size
+    public List<OrganizationDTO> searchOrganizations(String name, Integer year, Integer size) {
+        String normalized = name != null ? name.toLowerCase() : null;
+        List<Organization> results = repository.searchOrganizations(normalized, year, size);
+        return results.stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    // GET all users for an organization
+    public List<UserDTO> getUsersByOrganization(UUID orgId) {
+        repository.findById(orgId).orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+        return userClient.getUsersByOrganization(orgId);
     }
 
     // PRIVATE UTILITIES
@@ -79,11 +108,16 @@ public class OrganizationService {
     private Organization fromDTO(OrganizationDTO dto) {
         Organization org = new Organization();
         org.setOrganizationName(dto.getOrganizationName());
-        org.setNormalizedOrganizationName(dto.getNormalizedOrganizationName());
+        org.setNormalizedOrganizationName(normalizeName(dto.getOrganizationName()));
         org.setRegistryNumber(dto.getRegistryNumber());
         org.setContactEmail(dto.getContactEmail());
         org.setCompanySize(dto.getCompanySize());
         org.setYearFounded(dto.getYearFounded());
         return org;
+    }
+
+    private String normalizeName(String name) {
+        if (name == null) return null;
+        return name.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 }

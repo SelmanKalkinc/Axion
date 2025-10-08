@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component
 import java.security.Key
 import java.util.*
 
+// Mostly AI Generated
+
 @Component
 class JwtUtil(@Value("\${jwt.secret}") secret: String) {
 

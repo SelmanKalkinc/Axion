@@ -1,7 +1,7 @@
 package com.axion.user.repository;
 
 import com.axion.user.model.User;
-import com.axion.user.model.UserStatus;
+import com.axion.common.enums.UserStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

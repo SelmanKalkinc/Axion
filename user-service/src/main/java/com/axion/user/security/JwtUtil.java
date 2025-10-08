@@ -9,6 +9,8 @@ import java.security.Key;
 import java.util.Date;
 import java.util.UUID;
 
+// Mostly AI Generated
+
 @Component
 public class JwtUtil {
 

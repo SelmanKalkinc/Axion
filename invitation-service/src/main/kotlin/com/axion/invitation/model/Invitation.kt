@@ -1,9 +1,10 @@
 package com.axion.invitation.model
 
-import com.axion.common.enums.UserRole
 import jakarta.persistence.*
 import java.time.LocalDateTime
 import java.util.*
+
+// Mostly AI Generated
 
 @Entity
 data class Invitation(

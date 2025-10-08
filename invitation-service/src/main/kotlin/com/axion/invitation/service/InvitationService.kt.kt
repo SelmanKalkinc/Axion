@@ -5,6 +5,7 @@ import com.axion.invitation.model.Invitation
 import com.axion.invitation.model.InvitationStatus
 import com.axion.invitation.repository.InvitationRepository
 import com.axion.invitation.util.RequestUserProvider
+import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -13,14 +14,18 @@ import java.util.*
 @Service
 class InvitationService(
     private val repository: InvitationRepository,
-    private val requestUserProvider: RequestUserProvider
+    private val requestUserProvider: RequestUserProvider,
+    private val kafkaTemplate: KafkaTemplate<String, String>,
+
+    // System user ID for automated tasks
+    private val SYSTEM_USER_ID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
 ) {
 
     fun createInvitation(userId: UUID, organizationId: UUID, message: String?): Invitation {
         val currentUserId = requestUserProvider.getCurrentUserId()
         val role = requestUserProvider.getCurrentUserRole()
 
-        // Role kontrolü
+        // Role check
         if (role != UserRole.ADMIN && role != UserRole.MANAGER) {
             throw SecurityException("Only ADMIN or MANAGER can create invitations")
         }
@@ -31,7 +36,7 @@ class InvitationService(
         )
         if (existingPending != null) throw IllegalArgumentException("Pending invitation already exists")
 
-        // Son invitation kontrolü
+        // Rejected invitation check
         val lastInvitation = repository.findTopByUserIdAndOrganizationIdOrderByCreatedAtDesc(userId, organizationId)
         if (lastInvitation != null && lastInvitation.status == InvitationStatus.REJECTED) {
             throw IllegalArgumentException("Cannot reinvite user because the last invitation was rejected")
@@ -52,7 +57,6 @@ class InvitationService(
         val invitation = repository.findById(invitationId).orElseThrow()
         val currentUserId = requestUserProvider.getCurrentUserId()
 
-        // Kullanıcı sadece kendi davetini onaylayabilir
         if (invitation.userId != currentUserId) {
             throw SecurityException("You can only accept your own invitations")
         }
@@ -60,7 +64,13 @@ class InvitationService(
         invitation.status = InvitationStatus.ACCEPTED
         invitation.updatedAt = LocalDateTime.now()
         invitation.updatedBy = currentUserId
-        return repository.save(invitation)
+        val saved = repository.save(invitation)
+
+        // Publish to Kafka topic
+        val message = """{"userId":"${invitation.userId}","organizationId":"${invitation.organizationId}"}"""
+        kafkaTemplate.send("invitation-accepted", message)
+
+        return saved
     }
 
 
@@ -77,8 +87,8 @@ class InvitationService(
         return repository.save(invitation)
     }
 
-    // Günlük EXPIRED job
-    @Scheduled(cron = "0 0 0 * * ?") // Her gün 00:00
+    // Daily job to expire old invitations
+    @Scheduled(cron = "0 0 0 * * ?") // Daily at 00:00
     fun expireInvitations() {
         val pendingInvitations = repository.findAllByStatus(InvitationStatus.PENDING)
         val now = LocalDateTime.now()
@@ -86,7 +96,7 @@ class InvitationService(
             if (it.createdAt.plusDays(7).isBefore(now)) {
                 it.status = InvitationStatus.EXPIRED
                 it.updatedAt = now
-                it.updatedBy = requestUserProvider.getCurrentUserId()
+                it.updatedBy = SYSTEM_USER_ID
                 repository.save(it)
             }
         }

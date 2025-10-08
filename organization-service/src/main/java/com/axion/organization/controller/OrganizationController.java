@@ -1,6 +1,7 @@
 package com.axion.organization.controller;
 
 import com.axion.common.dto.OrganizationDTO;
+import com.axion.common.dto.UserDTO;
 import com.axion.organization.service.OrganizationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,11 +37,6 @@ public class OrganizationController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<OrganizationDTO>> searchByNormalizedName(@RequestParam String name) {
-        return ResponseEntity.ok(service.searchByNormalizedName(name));
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteOrganization(id);
@@ -52,4 +48,19 @@ public class OrganizationController {
         return ResponseEntity.ok(service.getOrganizationsByIds(ids));
     }
 
+    @GetMapping("/{id}/users")
+    public ResponseEntity<List<UserDTO>> getUsers(@PathVariable UUID id) {
+        List<UserDTO> users = service.getUsersByOrganization(id);
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<OrganizationDTO>> searchOrganizations(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer size
+    ) {
+        List<OrganizationDTO> results = service.searchOrganizations(name, year, size);
+        return ResponseEntity.ok(results);
+    }
 }

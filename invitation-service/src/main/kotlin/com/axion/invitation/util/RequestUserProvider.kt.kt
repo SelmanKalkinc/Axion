@@ -5,6 +5,8 @@ import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
 import java.util.*
 
+// Mostly AI Generated
+
 @Component
 class RequestUserProvider {
 

@@ -1,21 +1,24 @@
 package com.axion.user.service;
 
 import com.axion.common.dto.OrganizationDTO;
+import com.axion.common.dto.UserDTO;
 import com.axion.user.integration.OrganizationClient;
+import com.axion.user.model.RegisterRequest;
 import com.axion.user.model.User;
 import com.axion.common.enums.UserRole;
-import com.axion.user.model.UserStatus;
+import com.axion.common.enums.UserStatus;
 import com.axion.user.repository.UserRepository;
 import com.axion.user.util.RequestUserProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -24,6 +27,7 @@ public class UserService {
     private final RequestUserProvider requestUserProvider;
     private final OrganizationClient organizationClient;
     private final PasswordEncoder passwordEncoder;
+    private static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @Autowired
     public UserService(UserRepository repository, RequestUserProvider requestUserProvider, OrganizationClient organizationClient, PasswordEncoder passwordEncoder) {
@@ -71,25 +75,25 @@ public class UserService {
 
         User existingUser = repository.findById(id).orElseThrow();
 
-        // USER sadece kendi kaydını güncelleyebilir
+        // USER can only update their own record
         if (currentRole == UserRole.USER && !existingUser.getId().equals(currentUserId)) {
             throw new SecurityException("USER can only update their own record.");
         }
 
-        // ROL bazlı status güncelleme
+        // Status update rules
         if (currentRole == UserRole.MANAGER) {
-            // MANAGER sadece USER rolündeki kullanıcıların statusunu güncelleyebilir
+            // MANAGER can only update USER status
             if (existingUser.getUserRole() != UserRole.USER) {
                 throw new SecurityException("MANAGER can only update USER status.");
             }
             existingUser.setStatus(updatedUser.getStatus());
         } else if (currentRole == UserRole.ADMIN) {
-            // ADMIN her kaydın status ve rolünü güncelleyebilir
+            // ADMIN can update status and role of any user
             existingUser.setStatus(updatedUser.getStatus());
             existingUser.setUserRole(updatedUser.getUserRole());
         }
 
-        // FullName ve email güncellemesi
+        // FullName and email update
         validateUserFields(updatedUser);
 
         existingUser.setFullName(updatedUser.getFullName());
@@ -111,22 +115,72 @@ public class UserService {
         repository.deleteById(id);
     }
 
+    public void addOrganizationToUser(UUID userId, UUID organizationId) {
+        User user = repository.findById(userId).orElseThrow();
+        List<UUID> orgIds = user.getOrganizationIds();
+
+        if (orgIds == null) {
+            orgIds = new ArrayList<>();
+        }
+
+        if (!orgIds.contains(organizationId)) {
+            orgIds.add(organizationId);
+            user.setOrganizationIds(orgIds);
+            user.setUpdatedAt(LocalDateTime.now());
+            user.setUpdatedBy(SYSTEM_USER_ID); // SYSTEM user
+            repository.save(user);
+        }
+    }
+
     // ORGANIZATION RELATIONS
 
     public List<OrganizationDTO> getUserOrganizations(UUID userId) {
         List<UUID> orgIds = Optional.ofNullable(getUser(userId).getOrganizationIds())
                 .orElse(Collections.emptyList());
+        System.out.println(orgIds);
         if (orgIds.isEmpty()) {
-            return Collections.emptyList(); // Kullanıcının organizasyonu yoksa istek atma
+            return Collections.emptyList(); // Don't call the organization service if no org IDs
         }
         return organizationClient.getOrganizationsByIds(orgIds);
     }
 
+    public List<UserDTO> getUsersByOrganization(UUID organizationId) {
+        List<User> users = repository.findAllByOrganizationId(organizationId);
+        return users.stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // AUTH AND REGISTRATION
+
+    // User password check
+    public boolean checkPassword(User user, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+
+    // Register user
+    public User registerUser(RegisterRequest request) {
+        if (repository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+
+        User user = new User();
+        user.setEmail(request.getEmail());
+        user.setFullName(request.getFullName());
+        user.setNormalizedName(normalizeName(request.getFullName()));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setUserRole(UserRole.USER); // default role
+        user.setStatus(UserStatus.PENDING);
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+
+        return repository.save(user);
+    }
 
     // SEARCH
 
-    public List<User> searchByNormalizedName(String normalizedName) {
-        return repository.findByNormalizedNameContainingIgnoreCase(normalizedName);
+    public Page<User> searchByNormalizedName(String normalizedName, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        String normalized = normalizedName.toLowerCase().replaceAll("[^a-z0-9]", "");
+        return repository.findByNormalizedNameContainingIgnoreCase(normalized, pageable);
     }
 
     public User searchByEmail(String email) {
@@ -156,5 +210,16 @@ public class UserService {
 
     private boolean isValidFullName(String name) {
         return name != null && name.matches("^[A-Za-z ]+$");
+    }
+
+    private UserDTO toDTO(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setEmail(user.getEmail());
+        dto.setFullName(user.getFullName());
+        dto.setStatus(user.getStatus());
+        dto.setUserRole(user.getUserRole());
+        dto.setOrganizationIds(user.getOrganizationIds());
+        return dto;
     }
 }

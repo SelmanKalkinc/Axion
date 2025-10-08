@@ -1,4 +1,4 @@
-package com.axion.user.model;
+package com.axion.common.enums;
 
 public enum UserStatus {
     ACTIVE, PENDING, DEACTIVATED, DELETED

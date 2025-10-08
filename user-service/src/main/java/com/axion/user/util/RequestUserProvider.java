@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+// Mostly AI Generated
+
 @Component
 public class RequestUserProvider {
 
@@ -23,7 +25,7 @@ public class RequestUserProvider {
         if (auth == null || auth.getAuthorities().isEmpty()) {
             throw new IllegalStateException("No role found for current user");
         }
-        // Eğer birden fazla rol varsa sadece ilkini alıyoruz
+        // If there are multiple roles get first one
         String role = auth.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
         return UserRole.valueOf(role);
     }

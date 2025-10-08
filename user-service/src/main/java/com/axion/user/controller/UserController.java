@@ -1,11 +1,12 @@
 package com.axion.user.controller;
 
 import com.axion.common.dto.OrganizationDTO;
+import com.axion.common.dto.UserDTO;
 import com.axion.user.model.User;
 import com.axion.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.data.domain.Page;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,5 +48,26 @@ public class UserController {
     @GetMapping("/{id}/organizations")
     public List<OrganizationDTO> getUserOrganizations(@PathVariable UUID id) {
         return service.getUserOrganizations(id);
+    }
+
+    //Search by normalized name (paged)
+    @GetMapping("/search/name")
+    public Page<User> searchByNormalizedName(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return service.searchByNormalizedName(query, page, size);
+    }
+
+    //Search by email (single user)
+    @GetMapping("/search/email")
+    public User searchByEmail(@RequestParam String email) {
+        return service.searchByEmail(email);
+    }
+
+    @GetMapping("/organization/{organizationId}")
+    public List<UserDTO> getUsersByOrganization(@PathVariable UUID organizationId) {
+        return service.getUsersByOrganization(organizationId);
     }
 }

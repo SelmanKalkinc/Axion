@@ -1,7 +1,7 @@
 package com.axion.user.service;
 
 import com.axion.user.model.User;
-import com.axion.user.model.UserStatus;
+import com.axion.common.enums.UserStatus;
 import com.axion.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;

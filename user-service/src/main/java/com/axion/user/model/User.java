@@ -1,12 +1,13 @@
 package com.axion.user.model;
 
 import com.axion.common.enums.UserRole;
+import com.axion.common.enums.UserStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.GenericGenerator;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +20,12 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(generator = "UUID")
+    @GenericGenerator(
+            name = "UUID",
+            strategy = "org.hibernate.id.UUIDGenerator"
+    )
+    @Column(updatable = false, nullable = false)
     private UUID id;
 
     @Email
@@ -30,7 +36,6 @@ public class User {
     private UserStatus status;
 
     @NotBlank
-    @Pattern(regexp = "^[A-Za-z ]+$", message = "Full name must contain only letters and spaces")
     @Column(nullable = false)
     private String fullName;
 
@@ -41,7 +46,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserRole userRole;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<UUID> organizationIds;
 
     @Column(nullable = false)
