@@ -1,4 +1,7 @@
+version: "3.9"
+
 services:
+  # PostgreSQL
   postgres:
     image: postgres:15
     container_name: axion-postgres
@@ -11,24 +14,85 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  # Zookeeper
   zookeeper:
     image: wurstmeister/zookeeper
+    container_name: axion-zookeeper
     ports:
       - "2181:2181"
 
+  # Kafka
   kafka:
     image: wurstmeister/kafka:2.13-2.8.1
+    container_name: axion-kafka
     ports:
       - "9092:9092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     depends_on:
       - zookeeper
 
+  # User Service
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: axion-user
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_KAFKA_PRODUCER_RETRIES: 10
+      SPRING_KAFKA_PRODUCER_RETRY_BACKOFF_MS: 5000
+    depends_on:
+      - postgres
+      - kafka
+
+  # Organization Service
+  organization-service:
+    build:
+      context: ./organization-service
+      dockerfile: Dockerfile
+    container_name: axion-organization
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - postgres
+
+  # Invitation Service
+  invitation-service:
+    build:
+      context: ./invitation-service
+      dockerfile: Dockerfile
+    container_name: axion-invitation
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_KAFKA_PRODUCER_RETRIES: 10
+      SPRING_KAFKA_PRODUCER_RETRY_BACKOFF_MS: 5000
+    depends_on:
+      - postgres
+      - kafka
 
 volumes:
   pgdata:

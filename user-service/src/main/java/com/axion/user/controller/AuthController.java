@@ -1,5 +1,6 @@
 package com.axion.user.controller;
 
+import com.axion.common.enums.UserStatus;
 import com.axion.user.model.LoginRequest;
 import com.axion.user.model.RegisterRequest;
 import com.axion.user.model.User;
@@ -26,6 +27,10 @@ public class AuthController {
         User user = userService.searchByEmail(request.getEmail());
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+        }
+
+        if (user.getStatus() == UserStatus.DELETED || user.getStatus() == UserStatus.DEACTIVATED) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("User is not active");
         }
 
         if (!userService.checkPassword(user, request.getPassword())) {

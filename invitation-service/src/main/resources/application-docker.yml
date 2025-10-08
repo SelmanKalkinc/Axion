@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: invitation-service
+
+  datasource:
+    url: jdbc:postgresql://postgres:5432/axion
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: kafka:9092
+
+server:
+  port: 8083
+
+logging:
+  level:
+    org.springframework: INFO
+
+jwt:
+  secret: my-super-secret-key-which-is-long-enough

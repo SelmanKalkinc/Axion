@@ -2,7 +2,7 @@ spring:
   application:
     name: user-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/axion
+    url: jdbc:postgresql://postgres:5432/axion
     username: postgres
     password: postgres
   jpa:
@@ -12,6 +12,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  kafka:
+    bootstrap-servers: kafka:9092
 
 server:
   port: 8081

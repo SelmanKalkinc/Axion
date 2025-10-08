@@ -27,7 +27,7 @@ public class UserService {
     private final RequestUserProvider requestUserProvider;
     private final OrganizationClient organizationClient;
     private final PasswordEncoder passwordEncoder;
-    static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    public static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @Autowired
     public UserService(UserRepository repository, RequestUserProvider requestUserProvider, OrganizationClient organizationClient, PasswordEncoder passwordEncoder) {
