@@ -6,10 +6,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
+// Mostly AI generated
 
 @DataJpaTest
 public class UserRepositoryTest {
@@ -28,22 +33,38 @@ public class UserRepositoryTest {
         user.setFullName("Ali Demir");
         user.setNormalizedName("alidemir");
         user.setStatus(UserStatus.ACTIVE);
+        user.setPassword("12345");
 
         savedUser = repository.save(user);
     }
 
     @Test
     public void testFindByNormalizedNameContainingIgnoreCase() {
-        List<User> users = repository.findByNormalizedNameContainingIgnoreCase("ali");
-        assertThat(users).hasSize(1);
-        assertThat(users.get(0).getEmail()).isEqualTo(savedUser.getEmail());
+        Page<User> users = repository.findByNormalizedNameContainingIgnoreCase("ALI", PageRequest.of(0, 10));
+        assertThat(users.getContent()).hasSize(1);
+        assertThat(users.getContent().get(0).getEmail()).isEqualTo("test@example.com");
     }
 
     @Test
     public void testFindByEmail() {
-        User found = repository.findByEmail(savedUser.getEmail()).orElse(null);
+        User found = repository.findByEmail("test@example.com").orElse(null);
         assertThat(found).isNotNull();
-        assertThat(found.getNormalizedName()).isEqualTo(savedUser.getNormalizedName());
+        assertThat(found.getFullName()).isEqualTo("Ali Demir");
+    }
+
+    @Test
+    public void testExistsByEmail() {
+        assertThat(repository.existsByEmail("test@example.com")).isTrue();
+        assertThat(repository.existsByEmail("nonexistent@example.com")).isFalse();
+    }
+
+    @Test
+    public void testExistsByEmailAndIdNot() {
+        UUID anotherId = UUID.randomUUID();
+
+        assertThat(repository.existsByEmailAndIdNot("test@example.com", savedUser.getId())).isFalse();
+
+        assertThat(repository.existsByEmailAndIdNot("test@example.com", anotherId)).isTrue();
     }
 
     @Test
@@ -53,7 +74,7 @@ public class UserRepositoryTest {
         user2.setFullName("Ayse Yilmaz");
         user2.setNormalizedName("ayseyilmaz");
         user2.setStatus(UserStatus.ACTIVE);
-
+        user2.setPassword("12345");
         repository.save(user2);
 
         List<User> allUsers = repository.findAll();

@@ -27,7 +27,7 @@ public class UserService {
     private final RequestUserProvider requestUserProvider;
     private final OrganizationClient organizationClient;
     private final PasswordEncoder passwordEncoder;
-    private static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @Autowired
     public UserService(UserRepository repository, RequestUserProvider requestUserProvider, OrganizationClient organizationClient, PasswordEncoder passwordEncoder) {
@@ -43,15 +43,15 @@ public class UserService {
         return repository.findAll();
     }
 
-    public User getUser(UUID id) {
-        return repository.findById(id).orElseThrow();
+    public Optional<User> getUser(UUID id) {
+        return repository.findById(id);
     }
 
     public User createUser(User user) {
         UUID currentUserId = requestUserProvider.getCurrentUserId();
         UserRole currentRole = requestUserProvider.getCurrentUserRole();
         System.out.println(currentRole);
-        validateUserFields(user);
+        validateUserFieldsForCreate(user);
 
         if (currentRole == UserRole.MANAGER) {
             user.setUserRole(UserRole.USER);
@@ -94,14 +94,16 @@ public class UserService {
         }
 
         // FullName and email update
-        validateUserFields(updatedUser);
+        validateUserFieldsForUpdate(updatedUser, existingUser.getId());
 
         existingUser.setFullName(updatedUser.getFullName());
         existingUser.setEmail(updatedUser.getEmail());
         existingUser.setNormalizedName(normalizeName(updatedUser.getFullName()));
         existingUser.setUpdatedBy(currentUserId);
         existingUser.setUpdatedAt(LocalDateTime.now());
-
+        if (updatedUser.getPassword() != null) {
+            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
+        }
         return repository.save(existingUser);
     }
 
@@ -135,13 +137,16 @@ public class UserService {
     // ORGANIZATION RELATIONS
 
     public List<OrganizationDTO> getUserOrganizations(UUID userId) {
-        List<UUID> orgIds = Optional.ofNullable(getUser(userId).getOrganizationIds())
+        Optional<User> userOpt = getUser(userId);
+        List<UUID> orgIds = userOpt
+                .map(User::getOrganizationIds)
                 .orElse(Collections.emptyList());
-        System.out.println(orgIds);
+
         if (orgIds.isEmpty()) {
-            return Collections.emptyList(); // Don't call the organization service if no org IDs
+            return Collections.emptyList();
         }
         return organizationClient.getOrganizationsByIds(orgIds);
+
     }
 
     public List<UserDTO> getUsersByOrganization(UUID organizationId) {
@@ -189,7 +194,8 @@ public class UserService {
 
     // PRIVATE UTILITIES
 
-    private void validateUserFields(User user) {
+    // CREATE validation
+    private void validateUserFieldsForCreate(User user) {
         if (!isValidFullName(user.getFullName())) {
             throw new IllegalArgumentException("Full name must contain only letters and spaces.");
         }
@@ -201,7 +207,28 @@ public class UserService {
         if (repository.existsByEmail(user.getEmail())) {
             throw new IllegalArgumentException("Email must be unique.");
         }
+
+        if (user.getPassword() == null || user.getPassword().isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be null or empty.");
+        }
     }
+
+    // UPDATE validation
+    private void validateUserFieldsForUpdate(User user, UUID existingUserId) {
+        if (!isValidFullName(user.getFullName())) {
+            throw new IllegalArgumentException("Full name must contain only letters and spaces.");
+        }
+
+        if (user.getEmail() == null || user.getEmail().isEmpty()) {
+            throw new IllegalArgumentException("Email cannot be null or empty.");
+        }
+
+        if (repository.existsByEmailAndIdNot(user.getEmail(), existingUserId)) {
+            throw new IllegalArgumentException("Email must be unique.");
+        }
+
+    }
+
 
     private String normalizeName(String name) {
         if (name == null) return null;

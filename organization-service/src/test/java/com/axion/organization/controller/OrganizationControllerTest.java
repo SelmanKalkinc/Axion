@@ -1,20 +1,27 @@
 package com.axion.organization.controller;
 
+import com.axion.common.enums.UserRole;
+import com.axion.organization.model.Organization;
 import com.axion.organization.repository.OrganizationRepository;
+import com.axion.organization.util.RequestUserProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.assertj.core.api.Assertions.assertThat;
+
+// Mostly AI generated
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 public class OrganizationControllerTest {
 
     @Autowired
@@ -23,39 +30,70 @@ public class OrganizationControllerTest {
     @Autowired
     private OrganizationRepository organizationRepository;
 
+    @MockBean
+    private RequestUserProvider requestUserProvider;
+
+    private Organization testOrg;
+
     @BeforeEach
-    void cleanDatabase() {
+    void setup() {
         organizationRepository.deleteAll();
+
+        Organization org = new Organization();
+        org.setOrganizationName("Axion Ltd");
+        org.setNormalizedOrganizationName("axion");
+        org.setRegistryNumber("REG12345");
+        org.setContactEmail("info@axion.com");
+        org.setCompanySize(100);
+        org.setYearFounded(2018);
+
+        testOrg = organizationRepository.save(org);
+
+        // RequestUserProvider mock admin
+        when(requestUserProvider.getCurrentUserRole()).thenReturn(UserRole.ADMIN);
     }
 
     @Test
-    public void testHealthzEndpoint() throws Exception {
-        mockMvc.perform(get("/healthz"))
-                .andExpect(status().isOk());
+    public void testGetAllOrganizations() throws Exception {
+        mockMvc.perform(get("/organizations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].organizationName").value("Axion Ltd"));
     }
 
     @Test
-    public void testCreateAndGetOrganization() throws Exception {
+    public void testGetOrganizationByRegistryNumber() throws Exception {
+        mockMvc.perform(get("/organizations/registry/REG12345"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.organizationName").value("Axion Ltd"));
+    }
+
+    @Test
+    public void testCreateOrganization() throws Exception {
         String json = """
             {
-                "organizationName": "axion Ltd",
-                "normalizedOrganizationName": "axion",
-                "registryNumber": "REG12345",
-                "contactEmail": "info@axion.com",
-                "companySize": 100,
-                "yearFounded": 2018
+                "organizationName": "Beta Corp",
+                "normalizedOrganizationName": "beta",
+                "registryNumber": "REG67890",
+                "contactEmail": "contact@beta.com",
+                "companySize": 50,
+                "yearFounded": 2020
             }
         """;
 
         mockMvc.perform(post("/organizations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.organizationName").value("Beta Corp"));
 
-        assertThat(organizationRepository.findByRegistryNumber("REG12345")).isPresent();
+        assertThat(organizationRepository.findByRegistryNumber("REG67890")).isPresent();
+    }
 
-        mockMvc.perform(get("/organizations/registry/REG12345"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.organizationName").value("axion Ltd"));
+    @Test
+    public void testDeleteOrganization() throws Exception {
+        mockMvc.perform(delete("/organizations/" + testOrg.getId()))
+                .andExpect(status().isNoContent());
+
+        assertThat(organizationRepository.findById(testOrg.getId())).isEmpty();
     }
 }

@@ -18,7 +18,7 @@ class InvitationService(
     private val kafkaTemplate: KafkaTemplate<String, String>,
 
     // System user ID for automated tasks
-    private val SYSTEM_USER_ID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
+    internal val SYSTEM_USER_ID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
 ) {
 
     fun createInvitation(userId: UUID, organizationId: UUID, message: String?): Invitation {

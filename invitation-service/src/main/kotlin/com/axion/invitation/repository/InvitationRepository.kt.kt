@@ -12,5 +12,4 @@ interface InvitationRepository : JpaRepository<Invitation, UUID> {
     fun findAllByStatus(status: InvitationStatus): List<Invitation>
 
     fun findTopByUserIdAndOrganizationIdOrderByCreatedAtDesc(userId: UUID, organizationId: UUID): Invitation?
-
 }

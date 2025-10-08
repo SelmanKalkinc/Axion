@@ -23,4 +23,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Query("SELECT u FROM User u JOIN u.organizationIds orgId WHERE orgId = :organizationId")
     List<User> findAllByOrganizationId(@Param("organizationId") UUID organizationId);
+
+    // Email uniqueness check excluding a specific user ID
+    boolean existsByEmailAndIdNot(String email, UUID id);
 }
