@@ -17,6 +17,7 @@ class InvitationService(
     private val repository: InvitationRepository,
     private val requestUserProvider: RequestUserProvider,
     private val kafkaTemplate: KafkaTemplate<String, String>,
+    private val emailService: EmailService,
 
     // System user ID for automated tasks
     internal val SYSTEM_USER_ID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
@@ -52,7 +53,16 @@ class InvitationService(
             updatedBy = currentUserId
         )
 
-        return repository.save(invitation)
+        val savedInvitation = repository.save(invitation)
+
+        // Email sending (mocked)
+        emailService.sendEmail(
+            to = "user-$userId@example.com",
+            subject = "You have a new invitation!",
+            body = "You have been invited to organization $organizationId. Message: $message"
+        )
+
+        return savedInvitation
     }
 
     fun acceptInvitation(invitationId: UUID): Invitation {
