@@ -29,7 +29,7 @@ RUN ls -al /app/user-service/build/libs/
 
 # 3. Move and rename the non-deterministic JAR file (e.g., user-service-0.0.1-SNAPSHOT.jar)
 #    to a simple, fixed name (service.jar) in the new output directory.
-RUN sh -c "mv /app/user-service/build/libs/*.jar /app/build_output/service.jar"
+RUN sh -c "ls /app/user-service/build/libs/ | grep -v plain | xargs -I {} mv /app/user-service/build/libs/{} /app/build_output/service.jar"
 
 # --- STAGE 2: RUNNER ---
 # Using a smaller JRE (Java Runtime Environment) image just to run the application.
