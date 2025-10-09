@@ -73,8 +73,6 @@ services:
     depends_on:
       - postgres
       - kafka
-      - organization-service
-
   # Invitation Service
   invitation-service:
     build:

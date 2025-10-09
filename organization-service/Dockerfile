@@ -1,5 +1,35 @@
-FROM eclipse-temurin:17-jdk
+# --- STAGE 1: BUILDER ---
+# Using an image containing Gradle and JDK to build the application.
+FROM gradle:8.4.0-jdk17-alpine AS builder
+
+# Set the working directory inside the container
 WORKDIR /app
-COPY build/libs/*.jar app.jar
+
+# Copy top-level Gradle configuration files from the repository root.
+# This is crucial for Gradle to resolve all multi-module dependencies (including :common).
+COPY build.gradle.kts settings.gradle.kts /app/
+
+# Copy sub-project code: the service module and its dependency (common).
+COPY organization-service /app/organization-service
+COPY common /app/common
+
+# Build the organization-service and create the executable JAR file.
+# We use the full project path for reliable building.
+RUN gradle :organization-service:bootJar --no-daemon
+
+# --- STAGE 2: RUNNER ---
+# Use a minimal JRE (Java Runtime Environment) image to run the application,
+# resulting in a much smaller and more secure final image.
+FROM eclipse-temurin:17-jre-alpine
+
+# Set the working directory
+WORKDIR /app
+
+# Copy the compiled JAR file from the Builder stage to the Runner stage.
+COPY --from=builder /app/organization-service/build/libs/*.jar app.jar
+
+# Port where the application will run (as defined in your docker-compose: 8082)
 EXPOSE 8082
-ENTRYPOINT ["java","-jar","app.jar"]
+
+# Start the application
+ENTRYPOINT ["java","-jar","/app/app.jar"]

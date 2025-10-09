@@ -3,9 +3,9 @@ spring:
     name: invitation-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/axion
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${PG_HOST}:${PG_PORT}/${PG_DATABASE}
+    username: ${PG_USER}
+    password: ${PG_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -17,7 +17,7 @@ spring:
         format_sql: true
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
   flyway:
     enabled: true
@@ -32,4 +32,4 @@ logging:
     org.springframework: INFO
 
 jwt:
-  secret: my-super-secret-key-which-is-long-enough
+  secret: ${JWT_SECRET}

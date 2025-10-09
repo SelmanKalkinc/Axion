@@ -1,10 +1,13 @@
 spring:
   application:
     name: user-service
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/axion
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${PG_HOST}:${PG_PORT}/${PG_DATABASE}
+    username: ${PG_USER}
+    password: ${PG_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -12,8 +15,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
   kafka:
-    bootstrap-servers: kafka:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -24,7 +29,7 @@ server:
 
 services:
   organization:
-    url: http://localhost:8082
+    url: http://organization-service:8082
 
 jwt:
-  secret: my-super-secret-key-which-is-long-enough
+  secret: ${JWT_SECRET}

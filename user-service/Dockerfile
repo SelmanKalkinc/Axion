@@ -1,5 +1,38 @@
-FROM eclipse-temurin:17-jdk
+# --- STAGE 1: BUILDER ---
+# Using an image containing Gradle and JDK. This stage only builds the JAR file.
+FROM gradle:8.4.0-jdk17-alpine AS builder
+
+# Working directory of the container
 WORKDIR /app
-COPY build/libs/*.jar app.jar
+
+# Copy top-level Gradle configuration files
+# This is necessary for dependency resolution.
+# We assume build.gradle.kts and settings.gradle.kts are in the repository root.
+# NOTE: The root path (./) here refers to the root of the Railway build context (your repo root).
+COPY build.gradle.kts settings.gradle.kts /app/
+
+# Copy sub-project code (only user-service and its dependency, the common module)
+# These paths are relative to the repository root.
+COPY user-service /app/user-service
+COPY common /app/common
+
+# Build the user-service and create the JAR file
+# This command runs on Railway to create the JAR under build/libs.
+RUN gradle :user-service:bootJar --no-daemon
+
+# --- STAGE 2: RUNNER ---
+# Using a smaller JRE (Java Runtime Environment) image just to run the application.
+FROM eclipse-temurin:17-jre-alpine
+
+# Working directory
+WORKDIR /app
+
+# Copy the compiled JAR file from the Builder stage
+# Copying the output of :user-service:bootJar here.
+COPY --from=builder /app/user-service/build/libs/*.jar app.jar
+
+# Port where the application will run
 EXPOSE 8081
-ENTRYPOINT ["java","-jar","app.jar"]
+
+# Start the application
+ENTRYPOINT ["java","-jar","/app/app.jar"]
