@@ -29,7 +29,7 @@ WORKDIR /app
 
 # Copy the compiled JAR file from the Builder stage
 # Copying the output of :user-service:bootJar here.
-COPY --from=builder /app/user-service/build/libs/*.jar app.jar
+COPY --from=builder /app/build_output/service.jar app.jar
 
 # Port where the application will run
 EXPOSE 8081

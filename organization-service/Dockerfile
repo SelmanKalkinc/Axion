@@ -26,7 +26,7 @@ FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
 # Copy the compiled JAR file from the Builder stage to the Runner stage.
-COPY --from=builder /app/organization-service/build/libs/*.jar app.jar
+COPY --from=builder /app/build_output/service.jar app.jar
 
 # Port where the application will run (as defined in your docker-compose: 8082)
 EXPOSE 8082
