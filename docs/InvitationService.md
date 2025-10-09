@@ -2,17 +2,17 @@
 
 ## Entity: Invitation
 
-| Field Name         | Type        | Required | Constraints / Validation            | Description |
-|-------------------|------------|----------|------------------------------------|------------|
-| id                 | UUID       | ✅       | Primary Key, auto-generated         | Unique identifier for the invitation |
-| userId             | UUID       | ✅       | FK: User.id                        | ID of the invited user |
-| organizationId     | UUID       | ✅       | FK: Organization.id                | ID of the organization sending the invitation |
-| invitationMessage  | String     | ❌       | Optional                           | Message included with the invitation |
-| status             | Enum       | ✅       | [PENDING, ACCEPTED, REJECTED, EXPIRED] | Current status of the invitation |
-| createdAt          | DateTime   | ✅       | Auto-generated                      | Timestamp when invitation was created |
-| updatedAt          | DateTime   | ✅       | Auto-updated                        | Timestamp of last update |
-| createdBy          | UUID       | ✅       | FK: User.id or SYSTEM_USER_ID       | Who created the invitation |
-| updatedBy          | UUID       | ✅       | FK: User.id or SYSTEM_USER_ID       | Who last updated the invitation |
+| Field Name         | Type        | Required | Constraints / Validation                        | Description |
+|-------------------|------------|----------|-------------------------------------------------|------------|
+| id                 | UUID       | ✅       | Primary Key, auto-generated                     | Unique identifier for the invitation |
+| userId             | UUID       | ✅       | FK: User.id, indexed                            | ID of the invited user |
+| organizationId     | UUID       | ✅       | FK: Organization.id, indexed                    | ID of the organization sending the invitation |
+| invitationMessage  | String     | ❌       | Optional                                        | Message included with the invitation |
+| status             | Enum       | ✅       | [PENDING, ACCEPTED, REJECTED, EXPIRED], indexed | Current status of the invitation |
+| createdAt          | DateTime   | ✅       | Auto-generated, indexed                                | Timestamp when invitation was created |
+| updatedAt          | DateTime   | ✅       | Auto-updated                                    | Timestamp of last update |
+| createdBy          | UUID       | ✅       | FK: User.id or SYSTEM_USER_ID                   | Who created the invitation |
+| updatedBy          | UUID       | ✅       | FK: User.id or SYSTEM_USER_ID                   | Who last updated the invitation |
 
 ---
 

@@ -8,6 +8,7 @@ import com.axion.invitation.util.RequestUserProvider
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import java.util.*
 
@@ -21,6 +22,7 @@ class InvitationService(
     internal val SYSTEM_USER_ID: UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
 ) {
 
+    @Transactional
     fun createInvitation(userId: UUID, organizationId: UUID, message: String?): Invitation {
         val currentUserId = requestUserProvider.getCurrentUserId()
         val role = requestUserProvider.getCurrentUserRole()

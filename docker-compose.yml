@@ -38,6 +38,22 @@ services:
     depends_on:
       - zookeeper
 
+  # Organization Service
+  organization-service:
+    build:
+      context: ./organization-service
+      dockerfile: Dockerfile
+    container_name: axion-organization
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - postgres
+
   # User Service
   user-service:
     build:
@@ -57,22 +73,7 @@ services:
     depends_on:
       - postgres
       - kafka
-
-  # Organization Service
-  organization-service:
-    build:
-      context: ./organization-service
-      dockerfile: Dockerfile
-    container_name: axion-organization
-    ports:
-      - "8082:8082"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-      SPRING_PROFILES_ACTIVE: docker
-    depends_on:
-      - postgres
+      - organization-service
 
   # Invitation Service
   invitation-service:

@@ -21,6 +21,8 @@ dependencies {
     // Database drivers
     implementation("org.postgresql:postgresql") // PostgreSQL
     testImplementation("com.h2database:h2")     // H2 for in-memory tests
+    implementation("org.flywaydb:flyway-core")  // Flyway for DB migrations
+    implementation("org.flywaydb:flyway-database-postgresql")
 
     // Lombok for boilerplate code
     implementation("org.projectlombok:lombok")

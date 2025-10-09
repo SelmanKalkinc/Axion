@@ -21,6 +21,8 @@ dependencies {
     // --- Database ---
     implementation("org.postgresql:postgresql") // PostgreSQL driver
     testImplementation("com.h2database:h2")    // In-memory DB for testing
+    implementation("org.flywaydb:flyway-core")  // Flyway for DB migrations
+    implementation("org.flywaydb:flyway-database-postgresql")
 
     // --- Kafka ---
     implementation("org.springframework.kafka:spring-kafka") // Kafka integration

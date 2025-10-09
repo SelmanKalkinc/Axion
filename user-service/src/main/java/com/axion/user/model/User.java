@@ -33,31 +33,41 @@ public class User {
     private String email;
 
     @Enumerated(EnumType.STRING)
+    @Column(length = 50)
     private UserStatus status;
 
     @NotBlank
-    @Column(nullable = false)
+    @Column(name = "full_name", nullable = false)
     private String fullName;
 
     @NotBlank
-    @Column(nullable = false)
+    @Column(name = "normalized_name", nullable = false)
     private String normalizedName;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "user_role", length = 50)
     private UserRole userRole;
 
     @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "user_organization_ids",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Column(name = "organization_id")
     private List<UUID> organizationIds;
 
     @Column(nullable = false)
     private String password;
 
-    @Column
+    @Column(name = "created_by")
     private UUID createdBy;
 
-    @Column
+    @Column(name = "updated_by")
     private UUID updatedBy;
 
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 }

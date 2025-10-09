@@ -2,20 +2,44 @@ package com.axion.invitation.repository
 
 import com.axion.invitation.model.Invitation
 import com.axion.invitation.model.InvitationStatus
+import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.containers.PostgreSQLContainer
+import org.testcontainers.junit.jupiter.Container
+import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDateTime
 import java.util.*
 
-// Mostly AI generated
-
 @DataJpaTest
+@Testcontainers
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class InvitationRepositoryTest @Autowired constructor(
-    private val invitationRepository: InvitationRepository
+    private val invitationRepository: InvitationRepository,
+    private val entityManager: EntityManager
 ) {
+
+    companion object {
+        @Container
+        val postgres: PostgreSQLContainer<*> = PostgreSQLContainer("postgres:15")
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test")
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun properties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url", postgres::getJdbcUrl)
+            registry.add("spring.datasource.username", postgres::getUsername)
+            registry.add("spring.datasource.password", postgres::getPassword)
+        }
+    }
 
     private lateinit var invitation: Invitation
     private val userId: UUID = UUID.randomUUID()
@@ -62,6 +86,12 @@ class InvitationRepositoryTest @Autowired constructor(
 
     @Test
     fun `findTopByUserIdAndOrganizationIdOrderByCreatedAtDesc should return latest invitation`() {
+        invitation.status = InvitationStatus.ACCEPTED
+        invitationRepository.save(invitation)
+
+        entityManager.flush()
+        entityManager.clear()
+
         val newInvitation = Invitation(
             id = UUID.randomUUID(),
             userId = userId,
@@ -73,6 +103,8 @@ class InvitationRepositoryTest @Autowired constructor(
             updatedBy = adminId
         )
         invitationRepository.save(newInvitation)
+
+        entityManager.flush()
 
         val latest = invitationRepository.findTopByUserIdAndOrganizationIdOrderByCreatedAtDesc(userId, orgId)
         assertThat(latest).isNotNull

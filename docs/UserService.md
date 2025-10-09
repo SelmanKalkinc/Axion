@@ -1,23 +1,23 @@
 # User Service Documentation
-
+`
 ## Entity: User
 
-| Field Name       | Type        | Required | Constraints / Validation                           | Description |
-|-----------------|------------|----------|---------------------------------------------------|------------|
-| id              | UUID       | ✅       | Primary Key, auto-generated                        | Unique identifier for the user |
-| email           | String     | ✅       | Unique, valid email format                         | User's email |
-| fullName        | String     | ✅       | Letters only, no numbers or special characters    | Full name of the user |
-| normalizedName  | String     | ✅       | Lowercase, alphanumeric, ASCII-only               | Normalized version of full name for search |
-| status          | Enum       | ✅       | [ACTIVE, PENDING, DEACTIVATED, DELETED]          | Current status of the user |
-| userRole        | Enum       | ❌       | [ADMIN, MANAGER, USER]                             | Role of the user (optional) |
-| password        | String     | ✅       | Minimum length / hashed in DB                     | User password |
-| organizationIds | List<UUID> | ❌       | -                                                 | IDs of organizations the user belongs to |
-| createdAt       | DateTime   | ✅       | Auto-generated                                    | Timestamp of creation |
-| updatedAt       | DateTime   | ✅       | Auto-updated                                      | Timestamp of last update |
-| createdBy       | UUID       | ❌       | FK: User.id                                       | ID of user who created this record |
-| updatedBy       | UUID       | ❌       | FK: User.id                                       | ID of user who last updated this record |
+| Field Name       | Type        | Required | Constraints / Validation                       | Description |
+|-----------------|------------|----------|------------------------------------------------|------------|
+| id              | UUID       | ✅       | Primary Key, auto-generated                    | Unique identifier for the user |
+| email           | String     | ✅       | Unique, valid email format, indexed            | User's email |
+| fullName        | String     | ✅       | Letters only, no numbers or special characters | Full name of the user |
+| normalizedName  | String     | ✅       | Lowercase, alphanumeric, ASCII-only, indexed   | Normalized version of full name for search |
+| status          | Enum       | ✅       | [ACTIVE, PENDING, DEACTIVATED, DELETED]        | Current status of the user |
+| userRole        | Enum       | ❌       | [ADMIN, MANAGER, USER]                         | Role of the user (optional) |
+| password        | String     | ✅       | Minimum length / hashed in DB                  | User password |
+| organizationIds | List<UUID> | ❌       | Indexed                                        | IDs of organizations the user belongs to |
+| createdAt       | DateTime   | ✅       | Auto-generated                                 | Timestamp of creation |
+| updatedAt       | DateTime   | ✅       | Auto-updated                                   | Timestamp of last update |
+| createdBy       | UUID       | ❌       | FK: User.id                                    | ID of user who created this record |
+| updatedBy       | UUID       | ❌       | FK: User.id                                    | ID of user who last updated this record |
 
----
+---`
 
 ## Relationships
 - **User ↔ Organization**: Many-to-Many via `organizationIds`
@@ -81,3 +81,4 @@ For full endpoint details, request/response models, and status codes, see Swagge
 - When a user accepts an invitation (ACCEPTED), the corresponding organization is automatically added to the user's organizationIds list.
 - UserService fetches organization details via OrganizationClient (Organization Service integration).
 - Search endpoints use pagination (Pageable) to return results in pages.
+- `normalizedName` field has a DB index to improve search performance by normalized full name.
