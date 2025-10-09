@@ -8,3 +8,5 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: true
+jwt:
+  secret: my-super-secret-key-which-is-long-enough

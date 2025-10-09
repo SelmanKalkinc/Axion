@@ -8,6 +8,9 @@ import com.axion.invitation.util.RequestUserProvider
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.ArgumentMatchers.eq
 import org.mockito.Mockito.*
 import org.springframework.kafka.core.KafkaTemplate
 import java.time.LocalDateTime
@@ -21,6 +24,7 @@ class InvitationServiceTest {
     private lateinit var repository: InvitationRepository
     private lateinit var requestUserProvider: RequestUserProvider
     private lateinit var kafkaTemplate: KafkaTemplate<String, String>
+    private lateinit var emailService: EmailService // YENİ EKLENDİ
     private lateinit var service: InvitationService
 
     private val currentUserId = UUID.randomUUID()
@@ -32,11 +36,12 @@ class InvitationServiceTest {
         repository = mock(InvitationRepository::class.java)
         requestUserProvider = mock(RequestUserProvider::class.java)
         kafkaTemplate = mock(KafkaTemplate::class.java) as KafkaTemplate<String, String>
+        emailService = mock(EmailService::class.java) // YENİ MOCK EKLENDİ
 
         `when`(requestUserProvider.getCurrentUserId()).thenReturn(currentUserId)
         `when`(requestUserProvider.getCurrentUserRole()).thenReturn(UserRole.ADMIN)
 
-        service = InvitationService(repository, requestUserProvider, kafkaTemplate)
+        service = InvitationService(repository, requestUserProvider, kafkaTemplate, emailService)
     }
 
     @Test
