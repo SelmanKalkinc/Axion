@@ -15,7 +15,7 @@ COPY common /app/common
 
 # Build the organization-service and create the executable JAR file.
 # We use the full project path for reliable building.
-RUN gradle :organization-service:bootJar --no-daemon
+RUN gradle clean build -x test --no-daemon
 
 # *** CRITICAL FIX: Centralize and rename the JAR for reliable copying ***
 # 1. Create a known output directory inside the builder stage.

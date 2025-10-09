@@ -18,7 +18,7 @@ COPY common /app/common
 
 # Build the user-service and create the JAR file
 # This command runs on Railway to create the JAR under build/libs.
-RUN gradle :user-service:bootJar --no-daemon
+RUN gradle clean build -x test --no-daemon
 
 # *** CRITICAL FIX: Centralize and rename the JAR for reliable copying ***
 # 1. Create a known output directory inside the builder stage.
