@@ -21,9 +21,12 @@ RUN gradle :organization-service:bootJar --no-daemon
 # 1. Create a known output directory inside the builder stage.
 RUN mkdir -p /app/build_output
 
-# 2. Move and rename the non-deterministic JAR file (e.g., user-service-0.0.1-SNAPSHOT.jar)
+# 2. DEBUG: List files to ensure the JAR was actually created.
+RUN ls -al /app/organization-service/build/libs/
+
+# 3. Move and rename the non-deterministic JAR file (e.g., organization-service-0.0.1-SNAPSHOT.jar)
 #    to a simple, fixed name (service.jar) in the new output directory.
-RUN sh -c "mv /app/organization-service/build/libs/*.jar /app/build_output/service.jar"
+RUN mv /app/organization-service/build/libs/*.jar /app/build_output/service.jar
 
 # --- STAGE 2: RUNNER ---
 # Use a minimal JRE (Java Runtime Environment) image to run the application,
