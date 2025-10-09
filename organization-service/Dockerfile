@@ -17,6 +17,14 @@ COPY common /app/common
 # We use the full project path for reliable building.
 RUN gradle :organization-service:bootJar --no-daemon
 
+# *** CRITICAL FIX: Centralize and rename the JAR for reliable copying ***
+# 1. Create a known output directory inside the builder stage.
+RUN mkdir -p /app/build_output
+
+# 2. Move and rename the non-deterministic JAR file (e.g., user-service-0.0.1-SNAPSHOT.jar)
+#    to a simple, fixed name (service.jar) in the new output directory.
+RUN sh -c "mv /app/organization-service/build/libs/*.jar /app/build_output/service.jar"
+
 # --- STAGE 2: RUNNER ---
 # Use a minimal JRE (Java Runtime Environment) image to run the application,
 # resulting in a much smaller and more secure final image.
