@@ -20,7 +20,7 @@ class SecurityConfig(private val jwtAuthenticationFilter: JwtAuthenticationFilte
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         http.csrf().disable()
             .authorizeHttpRequests { auth ->
-                auth.requestMatchers("/auth/**", "/swagger-ui/**", "/v3/api-docs/**", "/healtz, /actuator/**").permitAll()
+                auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/healtz, /actuator/**").permitAll()
                     .anyRequest().authenticated()
             }
             .sessionManagement { session ->
