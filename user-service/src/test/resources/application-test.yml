@@ -10,5 +10,7 @@ spring:
     show-sql: true
   kafka:
     bootstrap-servers: dummy-test-server:9092
+  flyway:
+    enabled: false
 jwt:
   secret: my-super-secret-key-which-is-long-enough
