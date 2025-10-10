@@ -41,15 +41,18 @@ services:
   # Organization Service
   organization-service:
     build:
-      context: ./organization-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: organization-service/Dockerfile
     container_name: axion-organization
     ports:
       - "8082:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: axion
+      PG_USER: postgres
+      PG_PASSWORD: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
       - postgres
@@ -57,15 +60,17 @@ services:
   # User Service
   user-service:
     build:
-      context: ./user-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: user-service/Dockerfile
     container_name: axion-user
     ports:
       - "8081:8081"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: axion
+      PG_USER: postgres
+      PG_PASSWORD: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_PROFILES_ACTIVE: docker
       SPRING_KAFKA_PRODUCER_RETRIES: 10
@@ -73,18 +78,21 @@ services:
     depends_on:
       - postgres
       - kafka
+
   # Invitation Service
   invitation-service:
     build:
-      context: ./invitation-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: invitation-service/Dockerfile
     container_name: axion-invitation
     ports:
       - "8083:8083"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/axion
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: axion
+      PG_USER: postgres
+      PG_PASSWORD: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_PROFILES_ACTIVE: docker
       SPRING_KAFKA_PRODUCER_RETRIES: 10
