@@ -2,6 +2,8 @@ package com.axion.user.controller;
 
 import com.axion.common.dto.OrganizationDTO;
 import com.axion.common.dto.UserDTO;
+import com.axion.user.exception.UserErrorCode;
+import com.axion.user.exception.UserException;
 import com.axion.user.model.User;
 import com.axion.user.service.UserService;
 import jakarta.validation.Valid;
@@ -31,9 +33,9 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<User> getUser(@PathVariable UUID id) {
-        return service.getUser(id)
-                .map(ResponseEntity::ok)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        User user = service.getUser(id)
+                .orElseThrow(() -> new UserException(UserErrorCode.USER_NOT_FOUND));
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping
@@ -47,8 +49,12 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
+        if (!service.getUser(id).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
         service.deleteUser(id);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}/organizations")

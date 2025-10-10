@@ -135,7 +135,7 @@ public class UserControllerTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/users/" + testUser.getId()))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound()); // 404 dönecek
     }
 
     @Test

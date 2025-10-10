@@ -3,6 +3,8 @@ package com.axion.user.service;
 import com.axion.common.dto.OrganizationDTO;
 import com.axion.common.enums.UserRole;
 import com.axion.common.enums.UserStatus;
+import com.axion.user.exception.UserErrorCode;
+import com.axion.user.exception.UserException;
 import com.axion.user.integration.OrganizationClient;
 import com.axion.user.model.User;
 import com.axion.user.repository.UserRepository;
@@ -175,7 +177,7 @@ public class UserServiceTest {
         user.setFullName("Invalid123");
 
         assertThatThrownBy(() -> userService.createUser(user))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Full name must contain only letters and spaces.");
+                .isInstanceOf(UserException.class)
+                .hasMessageContaining(UserErrorCode.INVALID_FULL_NAME.getMessage());
     }
 }

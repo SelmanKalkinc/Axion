@@ -2,6 +2,8 @@ package com.axion.user.service;
 
 import com.axion.common.dto.OrganizationDTO;
 import com.axion.common.dto.UserDTO;
+import com.axion.user.exception.UserErrorCode;
+import com.axion.user.exception.UserException;
 import com.axion.user.integration.OrganizationClient;
 import com.axion.user.model.RegisterRequest;
 import com.axion.user.model.User;
@@ -77,14 +79,14 @@ public class UserService {
 
         // USER can only update their own record
         if (currentRole == UserRole.USER && !existingUser.getId().equals(currentUserId)) {
-            throw new SecurityException("USER can only update their own record.");
+            throw new UserException(UserErrorCode.UNAUTHORIZED_UPDATE);
         }
 
         // Status update rules
         if (currentRole == UserRole.MANAGER) {
             // MANAGER can only update USER status
             if (existingUser.getUserRole() != UserRole.USER) {
-                throw new SecurityException("MANAGER can only update USER status.");
+                throw new UserException(UserErrorCode.UNAUTHORIZED_MANAGER_UPDATE);
             }
             existingUser.setStatus(updatedUser.getStatus());
         } else if (currentRole == UserRole.ADMIN) {
@@ -111,10 +113,13 @@ public class UserService {
         UserRole currentRole = requestUserProvider.getCurrentUserRole();
 
         if (currentRole != UserRole.ADMIN) {
-            throw new SecurityException("Only ADMIN can delete users.");
+            throw new UserException(UserErrorCode.ONLY_ADMIN_CAN_DELETE);
         }
 
-        repository.deleteById(id);
+        User user = repository.findById(id)
+                .orElseThrow(() -> new UserException(UserErrorCode.USER_NOT_FOUND));
+
+        repository.delete(user);
     }
 
     public void addOrganizationToUser(UUID userId, UUID organizationId) {
@@ -164,7 +169,7 @@ public class UserService {
     // Register user
     public User registerUser(RegisterRequest request) {
         if (repository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already in use");
+            throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         User user = new User();
@@ -197,34 +202,34 @@ public class UserService {
     // CREATE validation
     private void validateUserFieldsForCreate(User user) {
         if (!isValidFullName(user.getFullName())) {
-            throw new IllegalArgumentException("Full name must contain only letters and spaces.");
+            throw new UserException(UserErrorCode.INVALID_FULL_NAME);
         }
 
         if (user.getEmail() == null || user.getEmail().isEmpty()) {
-            throw new IllegalArgumentException("Email cannot be null or empty.");
+            throw new UserException(UserErrorCode.INVALID_EMAIL);
         }
 
         if (repository.existsByEmail(user.getEmail())) {
-            throw new IllegalArgumentException("Email must be unique.");
+            throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         if (user.getPassword() == null || user.getPassword().isEmpty()) {
-            throw new IllegalArgumentException("Password cannot be null or empty.");
+            throw new UserException(UserErrorCode.PASSWORD_EMPTY);
         }
     }
 
     // UPDATE validation
     private void validateUserFieldsForUpdate(User user, UUID existingUserId) {
         if (!isValidFullName(user.getFullName())) {
-            throw new IllegalArgumentException("Full name must contain only letters and spaces.");
+            throw new UserException(UserErrorCode.INVALID_FULL_NAME);
         }
 
         if (user.getEmail() == null || user.getEmail().isEmpty()) {
-            throw new IllegalArgumentException("Email cannot be null or empty.");
+            throw new UserException(UserErrorCode.INVALID_EMAIL);
         }
 
         if (repository.existsByEmailAndIdNot(user.getEmail(), existingUserId)) {
-            throw new IllegalArgumentException("Email must be unique.");
+            throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
     }
