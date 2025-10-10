@@ -8,7 +8,7 @@ import java.util.Map;
 public class HealthController {
 
     @GetMapping("/healtz")
-    public Map<String, String> healthz() {
+    public Map<String, String> healtz() {
         return Map.of("status", "UP");
     }
 }

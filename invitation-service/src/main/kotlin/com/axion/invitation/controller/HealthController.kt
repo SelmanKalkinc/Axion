@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController
 class HealthController {
 
     @GetMapping("/healtz")
-    fun healthz(): Map<String, String> {
+    fun healtz(): Map<String, String> {
         return mapOf("status" to "UP")
     }
 }
