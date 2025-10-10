@@ -44,6 +44,12 @@ For full endpoint details, request/response models, and status codes, see Swagge
 
 ---
 
+## Database / Migration Notes
+- The audit_history_invitation table and its trigger (trg_invitation_audit) were added via Flyway migration.
+- This ensures all changes (INSERT, UPDATE, DELETE) on the invitation table are automatically logged with changed fields, actor (changed_by), and timestamp (changed_at).
+
+---
+
 ## Assumptions
 
 - Invitation ID is generated automatically as UUID.

@@ -47,6 +47,12 @@ For full endpoint details, request/response models, and status codes, see Swagge
 | /healtz                            | GET    | Health check                                     |
 
 ---
+## Database / Migration Notes
+
+- The audit_history_organization table and its trigger (trg_organization_audit) were added via Flyway migration.
+- This ensures all changes (INSERT, UPDATE, DELETE) on the organization table are automatically logged with changed fields, actor (changed_by), and timestamp (changed_at).
+
+---
 
 ## Assumptions
 

@@ -10,18 +10,18 @@ It is developed as part of the **Digitopia Backend Case Study** using **Kotlin +
 ## Architecture Overview
 
 ### Core Technologies
-| Layer | Technology |
-|--------|-------------|
-| Language | Kotlin (JDK 17) |
-| Framework | Spring Boot |
-| ORM | JPA (Hibernate) |
-| Build Tool | Gradle |
-| Database | PostgreSQL |
-| Messaging | Apache Kafka + Zookeeper |
-| Testing | JUnit 5 |
-| Documentation | Swagger / OpenAPI |
-| Deployment | Docker & Docker Compose |
-| Authentication | JWT (future extension) |
+| Layer | Technology                |
+|--------|---------------------------|
+| Language | Java (17), Kotlin (JDK 17) |
+| Framework | Spring Boot               |
+| ORM | JPA (Hibernate)           |
+| Build Tool | Gradle                    |
+| Database | PostgreSQL                |
+| Messaging | Apache Kafka + Zookeeper  |
+| Testing | JUnit 5                   |
+| Documentation | Swagger / OpenAPI         |
+| Deployment | Docker & Docker Compose   |
+| Authentication | JWT     |
 
 ---
 
@@ -220,3 +220,10 @@ The **Axion Microservices** project demonstrates:
 - Inter-service communication via REST and Kafka
 - Production-ready setup with Docker and PostgreSQL
 - Extensible foundation for cloud deployment
+
+---
+
+## Further Improvements
+- Implement API Gateway for unified access
+- Separated services for authentication and email handling
+- Email verification on user registration
