@@ -227,3 +227,4 @@ The **Axion Microservices** project demonstrates:
 - Implement API Gateway for unified access
 - Separated services for authentication and email handling
 - Email verification on user registration
+- Independent database per service
