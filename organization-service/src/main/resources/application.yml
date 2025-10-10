@@ -24,10 +24,12 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     validate-on-migrate: false
-
+  mvc:
+    add-trailing-slash: false
+    matching-strategy: ant_path_matcher
 server:
   address: 0.0.0.0
-  port: 8082
+  port: 8080
 
 services:
   user:
