@@ -43,7 +43,7 @@ WORKDIR /app
 COPY --from=builder /app/build_output/service.jar app.jar
 
 # Port where the application will run
-EXPOSE 8081
+EXPOSE 8080
 
 # Start the application
 ENTRYPOINT ["java","-jar","/app/app.jar"]

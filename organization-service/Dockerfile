@@ -40,7 +40,7 @@ WORKDIR /app
 COPY --from=builder /app/build_output/service.jar app.jar
 
 # Port where the application will run (as defined in your docker-compose: 8082)
-EXPOSE 8082
+EXPOSE 8080
 
 # Start the application
 ENTRYPOINT ["java","-jar","/app/app.jar"]
